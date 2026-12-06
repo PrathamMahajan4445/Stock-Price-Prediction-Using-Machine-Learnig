@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+      <link rel="stylesheet" href="style.css">
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #3b82f6; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8em; color: white;}
+        .bg-red { background: #ef4444; }
+        .bg-green { background: #10b981; }
+        /* Updated nav-link style to float right or look like a button */
+        .nav-link { text-decoration: none; color: #ef4444; font-weight: bold; border: 1px solid #ef4444; padding: 5px 10px; border-radius: 5px; }
+        .nav-link:hover { background-color: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1 style="margin: 0;">Admin Dashboard</h1>
+            <a href="{{ url_for('logout') }}" class="nav-link">Logout ➔</a>
+        </div>
+        <div style="display:flex; gap:20px; margin-bottom:20px;">
+            <div style="background:#e0f2fe; padding:15px; flex:1; border-radius:5px;">
+                <h3>Total Users</h3>
+                <h2>{{ total_users }}</h2>
+            </div>
+            <div style="background:#dcfce7; padding:15px; flex:1; border-radius:5px;">
+                <h3>Total Predictions</h3>
+                <h2>{{ total_predictions }}</h2>
+            </div>
+        </div>
+
+        <h2>User Login Stats</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Login Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users_stats %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% if user.is_admin == 1 %}
+                            <span class="badge bg-red">Admin</span>
+                        {% else %}
+                            <span class="badge bg-green">User</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ user.login_count }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>User Search History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>User Name</th>
+                    <th>Stock Searched</th>
+                    <th>Search Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in search_activity %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.stock_symbol }}</td>
+                    <td>{{ item.search_count }} times</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">No searches yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

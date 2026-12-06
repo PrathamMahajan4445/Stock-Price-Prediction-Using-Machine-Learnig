@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Stock - Stock Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+   
+   
+     <link rel="stylesheet" href="style.css">
+   <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-bold text-blue-600">AI Base Stock Predictions</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('home') }}" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="{{ url_for('history') }}" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">History</a>
+                    {% if session.get('user_id') == 1 %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="text-red-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium">Admin</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition duration-150 ease-in-out shadow-md">
+                        Logout
+                    </a>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('how_it_works') }}" class="btn btn-info btn-sm">
+                    <i class="fas fa-info-circle"></i> How does this work?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        <div class="bg-white p-8 rounded-xl shadow-2xl">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Predict Future Stock Price</h1>
+            
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <ul class="mb-6 space-y-2">
+                    {% for category, message in messages %}
+                        <li class="p-4 text-sm rounded-lg {% if category == 'danger' %}bg-red-100 text-red-700{% elif category == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('predict') }}" class="space-y-6">
+                <!-- Stock Ticker Selection -->
+                <div>
+                    <label for="ticker" class="block text-lg font-medium text-gray-700 mb-2">Select or Enter Stock Ticker (e.g., TCS.NS)</label>
+                    <select id="ticker_select" onchange="document.getElementById('ticker_input').value = this.value"
+                            class="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out bg-white text-gray-700">
+                        <option value="" disabled selected>-- Select a Popular Stock --</option>
+                        {% for ticker in tickers %}
+                            <option value="{{ ticker }}">{{ ticker }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-sm text-gray-500 mt-2">Or enter a ticker manually:</p>
+                    <input type="text" name="ticker" id="ticker_input" required placeholder="TCS.NS"
+                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out text-gray-800 uppercase">
+                </div>
+
+                <!-- Prediction Days -->
+                <div>
+                    <label for="days" class="block text-lg font-medium text-gray-700 mb-2">Prediction Horizon (Days)</label>
+                    <input type="number" name="days" id="days" required min="1" max="365" value="30"
+                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out text-gray-800">
+                    <p class="text-sm text-gray-500 mt-1">Enter the number of days into the future (1-365) to predict.</p>
+                </div>
+             
+                <!-- Submit Button -->
+                <button type="submit" 
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-blue-500 transition duration-300 ease-in-out transform hover:scale-[1.01]">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    Start Prediction
+                </button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

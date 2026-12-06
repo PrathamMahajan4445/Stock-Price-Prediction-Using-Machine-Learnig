@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Our AI Works - Stock Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd, #0a58ca);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .feature-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        .feature-card:hover { transform: translateY(-5px); }
+        .icon-box {
+            font-size: 2.5rem;
+            color: #0d6efd;
+            margin-bottom: 20px;
+        }
+        .table-custom {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .table-custom th { background-color: #e9ecef; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">StockAI</a>
+            <div class="ms-auto">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm">Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold">The Science Behind the Prediction</h1>
+            <p class="lead">Our model doesn't guess. It uses advanced Technical Analysis and Machine Learning.</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8 text-center">
+                <h3>The 4 Pillars of Accuracy</h3>
+                <p class="text-muted">Our algorithm ignores news and rumors. Instead, it calculates predictions based on four mathematical "Bases" derived from historical data.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box"><i class="fas fa-tachometer-alt"></i></div>
+                    <h5 class="card-title">1. Momentum Base</h5>
+                    <h6 class="text-muted mb-3">(RSI & MACD)</h6>
+                    <p class="card-text small">
+                        The model asks: <em>"Is the stock moving too fast?"</em><br><br>
+                        It uses RSI to detect if a stock is <strong>Overbought</strong> (expensive) or <strong>Oversold</strong> (cheap), helping predict price reversals.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box"><i class="fas fa-wave-square"></i></div>
+                    <h5 class="card-title">2. Volatility Base</h5>
+                    <h6 class="text-muted mb-3">(Bollinger Bands)</h6>
+                    <p class="card-text small">
+                        The model asks: <em>"Is the market acting crazy or calm?"</em><br><br>
+                        
+
+[Image of stock chart with Bollinger Bands and RSI indicator]
+
+                        It uses Bollinger Bands to define a "safe zone." If the price hits the upper band, the model predicts resistance (a drop).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box"><i class="fas fa-chart-line"></i></div>
+                    <h5 class="card-title">3. Trend Base</h5>
+                    <h6 class="text-muted mb-3">(SMA & EMA)</h6>
+                    <p class="card-text small">
+                        The model asks: <em>"What is the long-term direction?"</em><br><br>
+                        It looks at 20-day and 50-day Moving Averages. If the price is above the average, the model assumes a "Bullish" (Up) trend.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box"><i class="fas fa-project-diagram"></i></div>
+                    <h5 class="card-title">4. Pattern Base</h5>
+                    <h6 class="text-muted mb-3">(Random Forest)</h6>
+                    <p class="card-text small">
+                        The model asks: <em>"Have we seen this pattern before?"</em><br><br>
+                        
+
+[Image of Random Forest algorithm diagram]
+
+                        We use <strong>200 Decision Trees</strong>. Each "tree" votes on the price, and the final result is the average, filtering out noise.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h4 class="mb-3">What the Code "Sees"</h4>
+                <div class="table-responsive table-custom">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Feature in Code</th>
+                                <th>The Question Asked</th>
+                                <th>Influence on Prediction</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold text-primary">Close_Lag_1</td>
+                                <td>What was the price yesterday?</td>
+                                <td>High Influence (Sets the baseline)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-primary">RSI</td>
+                                <td>Is it too expensive right now?</td>
+                                <td>Predicts Reversals (Turns)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-primary">MACD</td>
+                                <td>Is the momentum dying?</td>
+                                <td>Predicts End of Trend</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-primary">Bollinger Bands</td>
+                                <td>Is the price unstable?</td>
+                                <td>Predicts Range (High/Low)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12 text-center text-muted">
+                <p class="small">
+                    <strong>Disclaimer:</strong> This tool is for educational purposes based on mathematical probability.<br>
+                    It cannot predict market-moving news, wars, or regulatory changes. Always do your own research.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

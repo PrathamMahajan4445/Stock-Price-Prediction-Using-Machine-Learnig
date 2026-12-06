@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Predictor Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f172a;       /* Dark Navy */
+            --accent: #10b981;        /* Green */
+            --accent-blue: #3b82f6;   /* Blue */
+            --bg-body: #f8fafc;       /* Light Gray Background */
+            --bg-card: #ffffff;       /* White */
+            --text-main: #1e293b;     /* Dark Slate */
+            --text-muted: #64748b;    /* Muted Slate */
+            --border: #e2e8f0;        /* Light Border */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .brand {
+            margin-bottom: 30px;
+        }
+
+        .brand h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            flex: 1;
+            width: calc(100% - 250px);
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* --- STATS GRID --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .stat-icon {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .trend-up { color: var(--accent); }
+        .trend-neutral { color: var(--text-muted); }
+
+        /* --- CHARTS SECTION --- */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chart-header {
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .chart-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* --- ACTIVITY SECTION --- */
+        .activity-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .activity-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            margin-top: 2px;
+        }
+
+        .activity-content p {
+            font-size: 14px;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .activity-content span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Colors for activity icons */
+        .icon-blue { color: var(--accent-blue); }
+        .icon-green { color: var(--accent); }
+        .icon-orange { color: #f59e0b; }
+        .icon-gray { color: var(--text-muted); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; width: 100%; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand">
+            <h2>
+                <i class="ph ph-trend-up"></i>
+                Stock Predictor
+            </h2>
+            <span>Admin Panel</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-item active">
+                <i class="ph ph-squares-four"></i> Dashboard
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-chart-line-up"></i> Predictions
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-brain"></i> Models
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-database"></i> Data Sources
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-users"></i> Users
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-bell"></i> Alerts
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ph ph-gear"></i> Settings
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+        <header class="header">
+            <h1>Dashboard</h1>
+            <p>Overview of your stock price prediction system</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Predictions</span>
+                    <i class="ph ph-wave-sine stat-icon"></i>
+                </div>
+                <div class="stat-value">4,270</div>
+                <div class="stat-trend trend-up">+12.5% from last month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Average Accuracy</span>
+                    <i class="ph ph-target stat-icon"></i>
+                </div>
+                <div class="stat-value">89.2%</div>
+                <div class="stat-trend trend-up">+2.3% improvement</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Active Stocks</span>
+                    <i class="ph ph-currency-dollar stat-icon"></i>
+                </div>
+                <div class="stat-value">24</div>
+                <div class="stat-trend trend-up">4 added this week</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Model Uptime</span>
+                    <i class="ph ph-activity stat-icon"></i>
+                </div>
+                <div class="stat-value">99.8%</div>
+                <div class="stat-trend trend-neutral">Last 30 days</div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>AAPL Price Prediction</h3>
+                    <p>Actual vs Predicted Stock Prices</p>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Model Performance Comparison</h3>
+                    <p>Accuracy metrics across different prediction models</p>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="modelChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="activity-card">
+            <div class="chart-header">
+                <h3>Recent Activity</h3>
+                <p>Latest system activities and predictions</p>
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item">
+                    <i class="ph ph-trend-up activity-icon icon-blue"></i>
+                    <div class="activity-content">
+                        <p>New prediction generated for AAPL - Price expected to rise by 3.8%</p>
+                        <span>5 minutes ago</span>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <i class="ph ph-check-circle activity-icon icon-green"></i>
+                    <div class="activity-content">
+                        <p>MSFT prediction accuracy improved to 91%</p>
+                        <span>15 minutes ago</span>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <i class="ph ph-warning-circle activity-icon icon-orange"></i>
+                    <div class="activity-content">
+                        <p>TSLA prediction accuracy below threshold (76%)</p>
+                        <span>1 hour ago</span>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <i class="ph ph-lightning activity-icon icon-gray"></i>
+                    <div class="activity-content">
+                        <p>Model retrained with latest market data</p>
+                        <span>2 hours ago</span>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <i class="ph ph-trend-down activity-icon icon-blue"></i>
+                    <div class="activity-content">
+                        <p>GOOGL prediction updated - Expected decline of 2.3%</p>
+                        <span>3 hours ago</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 1. Line Chart (Price Prediction) ---
+        const ctxPrice = document.getElementById('priceChart').getContext('2d');
+        new Chart(ctxPrice, {
+            type: 'line',
+            data: {
+                labels: ['Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 16', 'Dec 17'],
+                datasets: [
+                    {
+                        label: 'Actual Price',
+                        data: [180, 182, 183, 183, 184, null, null], // Null creates the cut-off
+                        borderColor: '#3b82f6', // Blue
+                        backgroundColor: '#3b82f6',
+                        tension: 0.1,
+                        pointRadius: 3,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Predicted Price',
+                        data: [180, 182, 183, 183, 184, 186, 188],
+                        borderColor: '#10b981', // Green
+                        backgroundColor: '#10b981',
+                        borderDash: [5, 5], // Dashed line for prediction
+                        tension: 0.1,
+                        pointRadius: 3,
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, boxWidth: 8 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 100, // Visual approximation from image
+                        grid: { borderDash: [2, 2], color: '#f3f4f6' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // --- 2. Bar Chart (Model Performance) ---
+        const ctxModel = document.getElementById('modelChart').getContext('2d');
+        new Chart(ctxModel, {
+            type: 'bar',
+            data: {
+                labels: ['LSTM', 'Random Forest', 'XGBoost', 'ARIMA'],
+                datasets: [
+                    {
+                        label: 'Accuracy %',
+                        data: [92, 85, 89, 78],
+                        backgroundColor: '#3b82f6',
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Total Predictions',
+                        data: [1250, 980, 1150, 890],
+                        backgroundColor: '#10b981',
+                        yAxisID: 'y1' // Use secondary axis
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, boxWidth: 8 }
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        max: 100,
+                        grid: { display: false }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: { borderDash: [2, 2], color: '#f3f4f6' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
